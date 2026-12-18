@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-18T08:54:36.441816+00:00",
-  "actualizado_ec": "2026-12-18 03:54:36",
+  "actualizado_utc": "2026-12-18T15:41:55.902523+00:00",
+  "actualizado_ec": "2026-12-18 10:41:55",
   "total": 52,
   "naves": [
     {
@@ -377,7 +377,7 @@
       "etd": "2026-12-17 14:50:00",
       "ata": "2026-12-16 01:24:00",
       "atd": "2026-12-17 14:50:00",
-      "status": "IN OPERATION",
+      "status": "DEPARTED",
       "origen": "PECLL",
       "destino": "PECLL",
       "servicio": "AX4"
