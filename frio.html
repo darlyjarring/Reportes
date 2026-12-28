@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ReeferBatch Control | Gestión de Microlotes y Cadena de Frío</title>
+  <title>ReeferBatch Control | DP World Position Parser</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
@@ -17,12 +17,11 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
 
-  <!-- Header -->
   <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 class="text-xl font-bold text-cyan-400 tracking-tight">ReeferBatch Control</h1>
-        <p class="text-xs text-slate-400">Desconexión por Buque y Bahía · Microlotes por ITV/QC · Control Térmico (Bloques D–I)</p>
+        <h1 class="text-xl font-bold text-cyan-400 tracking-tight">ReeferBatch Control · DP World</h1>
+        <p class="text-xs text-slate-400">Parser Position (V-VIAJE-BBRRTT) · Microlotes por ITV/QC · Reloj Térmico</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <label class="cursor-pointer bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium px-3 py-2 rounded-lg transition">
@@ -44,31 +43,31 @@
 
   <main class="max-w-7xl mx-auto px-6 py-6 space-y-6">
 
-    <!-- Paso 1: Selección de Buque y Parámetros QC -->
+    <!-- Controles superiores -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
-        <h2 class="text-sm font-semibold text-cyan-300 uppercase tracking-wider">1. Buque Asignado</h2>
-        <select id="vesselSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500">
-          <option value="">-- Carga inventario o Demo --</option>
+        <h2 class="text-sm font-semibold text-cyan-300 uppercase tracking-wider">1. Buque / Viaje (Position)</h2>
+        <select id="vesselSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+          <option value="">-- Carga Excel o Demo --</option>
         </select>
-        <div id="vesselStats" class="grid grid-cols-3 gap-2 text-center pt-1">
+        <div class="grid grid-cols-3 gap-2 text-center pt-1">
           <div class="bg-slate-950 rounded-lg p-2 border border-slate-800">
             <div id="statTotal" class="text-lg font-bold text-white">0</div>
-            <div class="text-[11px] text-slate-400">Reefers Buque</div>
+            <div class="text-[11px] text-slate-400">Reefers</div>
           </div>
           <div class="bg-slate-950 rounded-lg p-2 border border-slate-800">
             <div id="statTier5" class="text-lg font-bold text-orange-400">0</div>
-            <div class="text-[11px] text-slate-400">5.º Alto (Pértiga)</div>
+            <div class="text-[11px] text-slate-400">Tier ≥ 5</div>
           </div>
           <div class="bg-slate-950 rounded-lg p-2 border border-slate-800">
             <div id="statActiveOff" class="text-lg font-bold text-rose-400">0</div>
-            <div class="text-[11px] text-slate-400">Desconectados</div>
+            <div class="text-[11px] text-slate-400">Off Vivo</div>
           </div>
         </div>
       </div>
 
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
-        <h2 class="text-sm font-semibold text-cyan-300 uppercase tracking-wider">2. Capacidad Máquina QC / ITV</h2>
+        <h2 class="text-sm font-semibold text-cyan-300 uppercase tracking-wider">2. Capacidad QC / ITV</h2>
         <div class="grid grid-cols-3 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">ITVs x QC</label>
@@ -83,17 +82,18 @@
             <input id="inputMaxOff" type="number" min="15" max="180" value="45" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-center" />
           </div>
         </div>
-        <p id="batchHint" class="text-xs text-slate-400 bg-slate-950 border border-slate-800 rounded-lg p-2">
-          Tamaño seguro por microlote: <strong class="text-cyan-300">4 unidades</strong> (aprox. 12 min/ciclo).
-        </p>
+        <label class="flex items-center gap-2 text-xs text-slate-300 pt-1">
+          <input id="chkOnlyReefer" type="checkbox" checked class="rounded bg-slate-950 border-slate-700" />
+          Filtrar solo reefers (ISO con R / RF / RH o Temp)
+        </label>
       </div>
 
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
-        <h2 class="text-sm font-semibold text-cyan-300 uppercase tracking-wider">3. Filtro Rápido Bahías (Dispatcher)</h2>
-        <input id="bayTextInput" type="text" placeholder="Ej: 50, 52, 54 o D-50, E-62" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500" />
+        <h2 class="text-sm font-semibold text-cyan-300 uppercase tracking-wider">3. Bahías de Buque a Desconectar</h2>
+        <input id="bayTextInput" type="text" placeholder="Ej: 22, 24, 26" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
         <div class="flex gap-2">
           <button id="btnSelectBays" class="flex-1 bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-medium py-2 rounded-lg transition">
-            Marcar Bahías Escritas
+            Marcar Bahías
           </button>
           <button id="btnClearBays" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-2 rounded-lg transition">
             Limpiar
@@ -102,63 +102,53 @@
       </div>
     </section>
 
-    <!-- Paso 2: Bloques y Bahías del Buque -->
+    <!-- Bahías detectadas en Position -->
     <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-semibold text-cyan-300 uppercase tracking-wider">Bloques y Bahías del Buque (Reefers 48–96)</h2>
-          <p class="text-xs text-slate-400">Haz clic en las bahías que te solicitó desconectar el Dispatcher para armar los microlotes.</p>
+          <h2 class="text-sm font-semibold text-cyan-300 uppercase tracking-wider">Bahías del Buque (Extraídas de Position)</h2>
+          <p class="text-xs text-slate-400">Haz clic en las bahías que el Dispatcher ordenó desconectar.</p>
         </div>
         <button id="btnGenerateBatches" class="bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
-          Generar Microlotes Seguros
+          Generar Microlotes
         </button>
       </div>
-      <div id="blocksContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div class="text-sm text-slate-500 col-span-full text-center py-6">
-          Carga tu archivo Excel/CSV o pulsa "Cargar Demo" para visualizar los bloques del buque.
-        </div>
+      <div id="baysGrid" class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
+        <div class="text-sm text-slate-500 col-span-full text-center py-6">Sin datos cargados.</div>
       </div>
     </section>
 
-    <!-- Paso 3: Microlotes Generados -->
+    <!-- Microlotes -->
     <section id="batchesSection" class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4 hidden">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-semibold text-amber-300 uppercase tracking-wider">Plan de Microlotes (Orden Sugerido)</h2>
-          <p class="text-xs text-slate-400">Los contenedores de 5.º alto se marcan para coordinar con grúa y evitar demoras de pértiga.</p>
-        </div>
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-amber-300 uppercase tracking-wider">Microlotes Generados</h2>
         <span id="batchSummary" class="text-xs bg-slate-950 border border-slate-700 px-3 py-1 rounded-full text-slate-300"></span>
       </div>
       <div id="batchesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- Paso 4: Monitor Térmico en Vivo -->
+    <!-- Monitor Térmico -->
     <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-semibold text-rose-300 uppercase tracking-wider">Monitor Térmico en Vivo (Unidades Desconectadas)</h2>
-          <p class="text-xs text-slate-400">Verde: &lt;50% del tope · Ámbar: ≥50% · Rojo: Excedido (Prioridad de embarque o reconexión)</p>
-        </div>
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-rose-300 uppercase tracking-wider">Monitor Térmico en Vivo</h2>
         <span id="liveClock" class="text-xs font-mono text-slate-400 bg-slate-950 px-2.5 py-1 rounded border border-slate-800"></span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
           <thead class="text-slate-400 uppercase bg-slate-950 border-b border-slate-800">
             <tr>
-              <th class="px-3 py-2">Contenedor</th>
-              <th class="px-3 py-2">Ubicación</th>
-              <th class="px-3 py-2">Buque</th>
+              <th class="px-3 py-2">Unit Nbr</th>
+              <th class="px-3 py-2">Position</th>
+              <th class="px-3 py-2">B-R-T</th>
+              <th class="px-3 py-2">Line Op</th>
               <th class="px-3 py-2">Lote</th>
-              <th class="px-3 py-2">Setpoint</th>
-              <th class="px-3 py-2">Desconectado</th>
-              <th class="px-3 py-2">Tiempo Off</th>
-              <th class="px-3 py-2">Acciones</th>
+              <th class="px-3 py-2">Off</th>
+              <th class="px-3 py-2">Transcurrido</th>
+              <th class="px-3 py-2">Acción</th>
             </tr>
           </thead>
           <tbody id="activeTableBody" class="divide-y divide-slate-800">
-            <tr>
-              <td colspan="8" class="px-3 py-6 text-center text-slate-500">No hay unidades desconectadas en este momento.</td>
-            </tr>
+            <tr><td colspan="8" class="px-3 py-6 text-center text-slate-500">Sin unidades desconectadas.</td></tr>
           </tbody>
         </table>
       </div>
@@ -167,101 +157,68 @@
   </main>
 
   <script>
-    // ---------- Estado y Persistencia ----------
-    const STORAGE_KEY = "reeferbatch_state_v2";
+    const STORAGE_KEY = "reeferbatch_dpworld_v1";
     let state = {
-      inventory: [],      // { id, container, block, bay, row, tier, vessel, line, setpoint, type, status }
+      inventory: [],
       selectedVessel: "",
-      selectedBayKeys: [], // ["D-50", "E-62"]
-      batches: [],         // [{ id, name, items: [...], startedAt }]
-      activeOff: [],       // [{ container, loc, block, bay, tier, vessel, batch, setpoint, offAt, line }]
-      log: []              // [{ container, loc, vessel, batch, offAt, endAt, minutes, result, line }]
+      selectedBays: [],
+      batches: [],
+      activeOff: [],
+      log: []
     };
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        try { state = JSON.parse(raw); } catch (e) { console.warn(e); }
-      }
+      if (raw) { try { state = JSON.parse(raw); } catch (e) {} }
     }
 
-    // ---------- Utilidades ----------
     function pad(n) { return String(n).padStart(2, "0"); }
-
     function formatTime(ts) {
       const d = new Date(ts);
       return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
-
     function formatElapsed(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const h = Math.floor(totalSec / 3600);
-      const m = Math.floor((totalSec % 3600) / 60);
-      const s = totalSec % 60;
-      return h > 0 ? `${h}h ${pad(m)}m ${pad(s)}s` : `${pad(m)}m ${pad(s)}s`;
+      const s = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return h > 0 ? `${h}h ${pad(m)}m ${pad(sec)}s` : `${pad(m)}m ${pad(sec)}s`;
     }
 
-    function getParams() {
-      const itvs = Math.max(1, parseInt(document.getElementById("inputItvs").value) || 4);
-      const cycleMin = Math.max(2, parseInt(document.getElementById("inputCycleMin").value) || 12);
-      const maxOff = Math.max(15, parseInt(document.getElementById("inputMaxOff").value) || 45);
-      // Unidades seguras por lote = ITVs disponibles (1 vuelta completa antes de que el primero pase de ciclo)
-      const safeSize = itvs;
-      document.getElementById("batchHint").innerHTML =
-        `Tamaño seguro por microlote: <strong class="text-cyan-300">${safeSize} unidades</strong> (${cycleMin} min/ciclo, tope ${maxOff} min).`;
-      return { itvs, cycleMin, maxOff, safeSize };
+    // Parsea V-MAE2026144-221004 -> { voyage: "MAE2026144", bay: "22", row: "10", tier: 4 }
+    function parseVesselPosition(posRaw) {
+      const pos = String(posRaw || "").trim().toUpperCase();
+      const parts = pos.split("-");
+      let voyage = "SIN-VIAJE";
+      let code = "";
+
+      if (parts.length >= 3) {
+        voyage = parts[1] || voyage;
+        code = parts[parts.length - 1].replace(/\D/g, "");
+      } else {
+        code = pos.replace(/\D/g, "");
+      }
+
+      if (code.length >= 6) {
+        const last6 = code.slice(-6);
+        return {
+          voyage,
+          bay: last6.slice(0, 2),
+          row: last6.slice(2, 4),
+          tier: parseInt(last6.slice(4, 6), 10) || 1
+        };
+      }
+      return { voyage, bay: "00", row: "00", tier: 1 };
     }
 
-    // ---------- Datos Demo Realistas (Guayaquil D-I, Bahías 48-96) ----------
-    function loadDemoData() {
-      const vessels = ["MSC GUAYAQUIL", "COSCO ECUADOR", "CHIQUITA EXPRESS"];
-      const lines = ["MSC", "COSCO", "MAERSK", "CMA CGM"];
-      const blocks = ["D", "E", "F", "G", "H", "I"];
-      const rows = ["01", "02", "03", "04", "05"];
-      const setpoints = ["+13.3°C (Banano)", "-18.0°C (Camarón)", "+0.5°C (Fruta)"];
-      const items = [];
-      let idx = 1;
-
-      blocks.forEach(block => {
-        const bays = [50, 52, 54, 58, 62, 66, 70, 74, 82, 90];
-        bays.forEach(bay => {
-          const vessel = vessels[(idx + bay) % vessels.length];
-          const count = 2 + (bay % 3);
-          for (let i = 0; i < count; i++) {
-            const tier = (i === 0 && bay % 4 === 2) ? 5 : (1 + (i % 4));
-            const row = rows[(i + bay) % rows.length];
-            const line = lines[(idx + i) % lines.length];
-            items.push({
-              id: `demo-${idx}`,
-              container: `${line.slice(0, 3)}U${String(1000000 + idx * 73).slice(0, 7)}`,
-              block,
-              bay: String(bay).padStart(2, "0"),
-              row,
-              tier,
-              vessel,
-              line,
-              setpoint: setpoints[(idx + i) % setpoints.length],
-              type: "REEFER",
-              status: "PLUGGED"
-            });
-            idx++;
-          }
-        });
-      });
-
-      state.inventory = items;
-      state.selectedVessel = vessels[0];
-      state.selectedBayKeys = [];
-      state.batches = [];
-      saveState();
-      renderAll();
+    function isReeferIso(iso, temp) {
+      const s = String(iso || "").toUpperCase();
+      if (/(R\d|RF|RH|REEFER)/.test(s)) return true;
+      return String(temp || "").trim() !== "";
     }
 
-    // ---------- Carga Excel / CSV ----------
+    // Carga Excel de DP World buscando automáticamente la fila de encabezados
     document.getElementById("fileInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -271,199 +228,191 @@
           const data = new Uint8Array(evt.target.result);
           const wb = XLSX.read(data, { type: "array" });
           const ws = wb.Sheets[wb.SheetNames[0]];
-          const json = XLSX.utils.sheet_to_json(ws, { defval: "" });
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
 
-          if (!json.length) {
-            alert("El archivo está vacío.");
+          let headerIdx = rows.findIndex(r =>
+            r.some(c => String(c).trim().toLowerCase() === "position") &&
+            r.some(c => String(c).trim().toLowerCase().includes("unit"))
+          );
+          if (headerIdx === -1) headerIdx = 0;
+
+          const headers = rows[headerIdx].map(h => String(h).trim().toLowerCase());
+          const col = (name) => headers.findIndex(h => h.includes(name));
+
+          const iPos = col("position");
+          const iUnit = col("unit");
+          const iIso = col("type iso");
+          const iLine = col("line op");
+          const iTState = col("t-state");
+          const iTemp = col("temp");
+
+          const mapped = [];
+          for (let r = headerIdx + 1; r < rows.length; r++) {
+            const rowArr = rows[r];
+            const posVal = iPos >= 0 ? String(rowArr[iPos] || "").trim() : "";
+            const unitVal = iUnit >= 0 ? String(rowArr[iUnit] || "").trim() : "";
+            if (!unitVal && !posVal) continue;
+
+            const isoVal = iIso >= 0 ? String(rowArr[iIso] || "").trim() : "";
+            const lineVal = iLine >= 0 ? String(rowArr[iLine] || "").trim() : "N/A";
+            const tStateVal = iTState >= 0 ? String(rowArr[iTState] || "").trim() : "";
+            const tempVal = iTemp >= 0 ? String(rowArr[iTemp] || "").trim() : "";
+            const parsed = parseVesselPosition(posVal);
+
+            mapped.push({
+              id: `dp-${r}`,
+              container: unitVal || `UNIT-${r}`,
+              position: posVal,
+              vessel: parsed.voyage,
+              bay: parsed.bay,
+              row: parsed.row,
+              tier: parsed.tier,
+              iso: isoVal,
+              line: lineVal,
+              tState: tStateVal,
+              temp: tempVal,
+              isReefer: isReeferIso(isoVal, tempVal),
+              status: "PLUGGED"
+            });
+          }
+
+          if (!mapped.length) {
+            alert("No se encontraron filas válidas en el archivo.");
             return;
           }
 
-          const mapped = json.map((r, i) => {
-            const keys = Object.keys(r);
-            const find = (...names) => {
-              const k = keys.find(key => names.some(n => key.toLowerCase().includes(n)));
-              return k ? String(r[k]).trim() : "";
-            };
-
-            const container = find("container", "contenedor", "unit", "equipo") || `UNK${i + 1}`;
-            const rawLoc = find("pos", "ubic", "slot", "location");
-            let block = find("bloque", "block") || (rawLoc ? rawLoc.slice(0, 1) : "D");
-            let bay = find("bahia", "bahía", "bay") || (rawLoc ? rawLoc.replace(/\D/g, "").slice(0, 2) : "50");
-            let row = find("fila", "row") || "01";
-            let tier = parseInt(find("altura", "tier", "nivel")) || (rawLoc ? parseInt(rawLoc.slice(-1)) || 1 : 1);
-            const vessel = find("buque", "vessel", "nave") || "SIN BUQUE";
-            const line = find("linea", "línea", "line", "naviera") || "N/A";
-            const setpoint = find("set", "temp") || "+13.3°C";
-
-            bay = bay ? String(parseInt(bay, 10)).padStart(2, "0") : "50";
-            return {
-              id: `imp-${i}`,
-              container,
-              block: block.toUpperCase(),
-              bay,
-              row,
-              tier,
-              vessel: vessel.toUpperCase(),
-              line,
-              setpoint,
-              type: "REEFER",
-              status: "PLUGGED"
-            };
-          });
-
           state.inventory = mapped;
-          const uniqueVessels = [...new Set(mapped.map(x => x.vessel))];
-          state.selectedVessel = uniqueVessels[0] || "";
-          state.selectedBayKeys = [];
+          const voyages = [...new Set(mapped.map(x => x.vessel))];
+          state.selectedVessel = voyages[0] || "";
+          state.selectedBays = [];
           state.batches = [];
           saveState();
           renderAll();
-          alert(`Se cargaron ${mapped.length} registros correctamente.`);
+          alert(`Cargadas ${mapped.length} unidades desde fila de encabezado ${headerIdx + 1}.`);
         } catch (err) {
           console.error(err);
-          alert("Error leyendo el archivo. Asegúrate de que sea un Excel/CSV válido.");
+          alert("Error leyendo el Excel de DP World.");
         }
       };
       reader.readAsArrayBuffer(file);
     });
 
-    // ---------- Renderizado ----------
+    function loadDemoData() {
+      const samplePos = [
+        ["MNBU914", "V-MAE2026144-221004", "45R1", "MAE", "13.3"],
+        ["MMAU131", "V-MAE2026144-221006", "45R1", "MAE", "14.0"],
+        ["MNBU373", "V-MAE2026144-221008", "45R1", "MAE", "13.5"],
+        ["MNBU341", "V-MAE2026144-220804", "45R1", "MAE", "13.8"],
+        ["MNBU365", "V-MAE2026144-220806", "45R1", "MAE", "13.2"],
+        ["MCAU601", "V-MAE2026144-240702", "45R5", "MAE", "14.1"],
+        ["MMAU150", "V-MAE2026144-240704", "45R5", "MAE", "14.2"],
+        ["MNBU382", "V-MAE2026144-240908", "45R1", "MAE", "13.6"],
+        ["SUDU611", "V-MAE2026144-260604", "45R1", "MAE", "13.9"],
+        ["MRFU002", "V-MAE2026144-260606", "45R5", "MAE", "14.0"]
+      ];
+      state.inventory = samplePos.map(([unit, pos, iso, line, temp], i) => {
+        const p = parseVesselPosition(pos);
+        return {
+          id: `demo-${i}`,
+          container: unit,
+          position: pos,
+          vessel: p.voyage,
+          bay: p.bay,
+          row: p.row,
+          tier: p.tier,
+          iso,
+          line,
+          tState: "Loaded",
+          temp,
+          isReefer: true,
+          status: "PLUGGED"
+        };
+      });
+      state.selectedVessel = "MAE2026144";
+      state.selectedBays = [];
+      state.batches = [];
+      saveState();
+      renderAll();
+    }
+
+    function filteredItems() {
+      const onlyReefer = document.getElementById("chkOnlyReefer").checked;
+      return state.inventory.filter(x =>
+        x.vessel === state.selectedVessel &&
+        x.status === "PLUGGED" &&
+        (!onlyReefer || x.isReefer)
+      );
+    }
+
     function renderVesselSelect() {
       const sel = document.getElementById("vesselSelect");
       const vessels = [...new Set(state.inventory.map(x => x.vessel))].sort();
-      sel.innerHTML = `<option value="">-- Selecciona buque --</option>` +
+      sel.innerHTML = `<option value="">-- Selecciona viaje/buque --</option>` +
         vessels.map(v => `<option value="${v}" ${v === state.selectedVessel ? "selected" : ""}>${v}</option>`).join("");
     }
 
-    function renderBlocks() {
-      const container = document.getElementById("blocksContainer");
-      if (!state.selectedVessel) {
-        container.innerHTML = `<div class="text-sm text-slate-500 col-span-full text-center py-6">Selecciona un buque para ver sus bloques y bahías.</div>`;
-        return;
-      }
-
-      const vesselItems = state.inventory.filter(x => x.vessel === state.selectedVessel && x.status === "PLUGGED");
-      document.getElementById("statTotal").textContent = vesselItems.length;
-      document.getElementById("statTier5").textContent = vesselItems.filter(x => x.tier >= 5).length;
+    function renderBays() {
+      const grid = document.getElementById("baysGrid");
+      const items = filteredItems();
+      document.getElementById("statTotal").textContent = items.length;
+      document.getElementById("statTier5").textContent = items.filter(x => x.tier >= 5).length;
       document.getElementById("statActiveOff").textContent = state.activeOff.length;
 
-      // Agrupar por Bloque -> Bahía
-      const byBlock = {};
-      vesselItems.forEach(item => {
-        if (!byBlock[item.block]) byBlock[item.block] = {};
-        if (!byBlock[item.block][item.bay]) byBlock[item.block][item.bay] = [];
-        byBlock[item.block][item.bay].push(item);
-      });
-
-      const blocks = Object.keys(byBlock).sort();
-      if (!blocks.length) {
-        container.innerHTML = `<div class="text-sm text-slate-500 col-span-full text-center py-6">No hay reefers conectados pendientes para este buque.</div>`;
+      if (!items.length) {
+        grid.innerHTML = `<div class="text-sm text-slate-500 col-span-full text-center py-6">No hay unidades para el filtro actual.</div>`;
         return;
       }
 
-      container.innerHTML = blocks.map(block => {
-        const bays = Object.keys(byBlock[block]).sort((a, b) => Number(a) - Number(b));
-        const bayButtons = bays.map(bay => {
-          const list = byBlock[block][bay];
-          const key = `${block}-${bay}`;
-          const isSelected = state.selectedBayKeys.includes(key);
-          const hasT5 = list.some(x => x.tier >= 5);
-          return `
-            <button onclick="toggleBay('${key}')"
-              class="px-2.5 py-2 rounded-lg text-xs font-medium border transition flex flex-col items-center
-              ${isSelected
-                ? "bg-cyan-600 border-cyan-300 text-white shadow"
-                : "bg-slate-950 border-slate-700 text-slate-200 hover:border-cyan-500"}">
-              <span>B${bay}</span>
-              <span class="text-[10px] opacity-80">${list.length}u ${hasT5 ? "· 5°" : ""}</span>
-            </button>
-          `;
-        }).join("");
+      const byBay = {};
+      items.forEach(it => {
+        if (!byBay[it.bay]) byBay[it.bay] = [];
+        byBay[it.bay].push(it);
+      });
 
+      const bays = Object.keys(byBay).sort((a, b) => Number(a) - Number(b));
+      grid.innerHTML = bays.map(bay => {
+        const list = byBay[bay];
+        const selected = state.selectedBays.includes(bay);
+        const hasT5 = list.some(x => x.tier >= 5);
         return `
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
-              <span class="font-bold text-cyan-400">Bloque ${block}</span>
-              <span class="text-[11px] text-slate-400">${bays.length} bahías</span>
-            </div>
-            <div class="grid grid-cols-4 gap-2">${bayButtons}</div>
-          </div>
+          <button onclick="toggleBay('${bay}')"
+            class="p-2.5 rounded-lg border text-xs font-medium transition flex flex-col items-center
+            ${selected ? "bg-cyan-600 border-cyan-300 text-white" : "bg-slate-950 border-slate-700 text-slate-200 hover:border-cyan-500"}">
+            <span class="font-bold">Bahía ${bay}</span>
+            <span class="text-[10px] opacity-85">${list.length}u${hasT5 ? " · T≥5" : ""}</span>
+          </button>
         `;
       }).join("");
     }
 
-    function toggleBay(key) {
-      if (state.selectedBayKeys.includes(key)) {
-        state.selectedBayKeys = state.selectedBayKeys.filter(k => k !== key);
-      } else {
-        state.selectedBayKeys.push(key);
-      }
+    function toggleBay(bay) {
+      if (state.selectedBays.includes(bay)) state.selectedBays = state.selectedBays.filter(b => b !== bay);
+      else state.selectedBays.push(bay);
       saveState();
-      renderBlocks();
-    }
-
-    function selectBaysFromText() {
-      const text = document.getElementById("bayTextInput").value.trim().toUpperCase();
-      if (!text || !state.selectedVessel) return;
-      const tokens = text.split(/[,\s;]+/).filter(Boolean);
-      const vesselItems = state.inventory.filter(x => x.vessel === state.selectedVessel && x.status === "PLUGGED");
-
-      tokens.forEach(tok => {
-        if (tok.includes("-")) {
-          const [blk, b] = tok.split("-");
-          const bay = String(parseInt(b, 10)).padStart(2, "0");
-          const key = `${blk}-${bay}`;
-          if (vesselItems.some(x => x.block === blk && x.bay === bay) && !state.selectedBayKeys.includes(key)) {
-            state.selectedBayKeys.push(key);
-          }
-        } else {
-          const bay = String(parseInt(tok, 10)).padStart(2, "0");
-          vesselItems.filter(x => x.bay === bay).forEach(x => {
-            const key = `${x.block}-${x.bay}`;
-            if (!state.selectedBayKeys.includes(key)) state.selectedBayKeys.push(key);
-          });
-        }
-      });
-
-      saveState();
-      renderBlocks();
+      renderBays();
     }
 
     function generateBatches() {
-      if (!state.selectedBayKeys.length) {
-        alert("Primero selecciona al menos una bahía del buque.");
+      if (!state.selectedBays.length) {
+        alert("Marca o escribe al menos una bahía de buque.");
         return;
       }
+      const itvs = Math.max(1, parseInt(document.getElementById("inputItvs").value) || 4);
+      const cycleMin = Math.max(2, parseInt(document.getElementById("inputCycleMin").value) || 12);
 
-      const { safeSize, cycleMin } = getParams();
-      const selectedUnits = state.inventory.filter(x =>
-        x.vessel === state.selectedVessel &&
-        x.status === "PLUGGED" &&
-        state.selectedBayKeys.includes(`${x.block}-${x.bay}`)
-      );
-
-      // Ordenar: primero niveles 1-4 (rápidos), luego 5.º alto agrupado por bloque/bahía para grúa
-      selectedUnits.sort((a, b) => {
-        const a5 = a.tier >= 5 ? 1 : 0;
-        const b5 = b.tier >= 5 ? 1 : 0;
-        if (a5 !== b5) return a5 - b5;
-        if (a.block !== b.block) return a.block.localeCompare(b.block);
-        return Number(a.bay) - Number(b.bay);
-      });
+      const units = filteredItems().filter(x => state.selectedBays.includes(x.bay));
+      units.sort((a, b) => (a.tier >= 5 ? 1 : 0) - (b.tier >= 5 ? 1 : 0) || Number(a.bay) - Number(b.bay));
 
       const batches = [];
-      for (let i = 0; i < selectedUnits.length; i += safeSize) {
-        const slice = selectedUnits.slice(i, i + safeSize);
-        const batchNum = batches.length + 1;
+      for (let i = 0; i < units.length; i += itvs) {
         batches.push({
-          id: `batch-${Date.now()}-${batchNum}`,
-          name: `Microlote ${batchNum}`,
+          id: `batch-${Date.now()}-${batches.length + 1}`,
+          name: `Microlote ${batches.length + 1}`,
           estMin: cycleMin,
-          items: slice,
+          items: units.slice(i, i + itvs),
           started: false
         });
       }
-
       state.batches = batches;
       saveState();
       renderBatches();
@@ -471,69 +420,46 @@
 
     function renderBatches() {
       const sec = document.getElementById("batchesSection");
-      const container = document.getElementById("batchesContainer");
-      if (!state.batches.length) {
-        sec.classList.add("hidden");
-        return;
-      }
-
+      const box = document.getElementById("batchesContainer");
+      if (!state.batches.length) { sec.classList.add("hidden"); return; }
       sec.classList.remove("hidden");
-      const totalUnits = state.batches.reduce((s, b) => s + b.items.length, 0);
-      document.getElementById("batchSummary").textContent = `${state.batches.length} microlotes · ${totalUnits} reefers`;
+      document.getElementById("batchSummary").textContent = `${state.batches.length} lotes · ${state.batches.reduce((s, b) => s + b.items.length, 0)}u`;
 
-      container.innerHTML = state.batches.map(b => {
-        const hasT5 = b.items.some(x => x.tier >= 5);
-        const rows = b.items.map(u => `
-          <div class="flex items-center justify-between text-xs bg-slate-950 px-2.5 py-1.5 rounded border border-slate-800">
-            <span class="font-mono text-white">${u.container}</span>
-            <span class="text-slate-300">${u.block}-${u.bay}-${u.row}-${u.tier}</span>
-            ${u.tier >= 5 ? `<span class="badge-5 text-[10px] px-1.5 py-0.5 rounded font-semibold">5° Pértiga</span>` : `<span class="text-[10px] text-emerald-400">Nivel ${u.tier}</span>`}
-          </div>
-        `).join("");
-
-        return `
-          <div class="bg-slate-950 border ${b.started ? "border-emerald-700" : "border-slate-700"} rounded-xl p-3 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="font-bold text-amber-300 text-sm">${b.name} (${b.items.length}u)</h3>
-                <p class="text-[11px] text-slate-400">Tiempo estimado: ~${b.estMin} min ${hasT5 ? "· Requiere Grúa (5° Alto)" : ""}</p>
-              </div>
-              <button onclick="startBatch('${b.id}')" ${b.started ? "disabled" : ""}
-                class="text-xs font-semibold px-3 py-1.5 rounded-lg transition
-                ${b.started ? "bg-emerald-900 text-emerald-300 cursor-not-allowed" : "bg-rose-600 hover:bg-rose-500 text-white"}">
-                ${b.started ? "Desconectado" : "Iniciar Desconexión"}
-              </button>
+      box.innerHTML = state.batches.map(b => `
+        <div class="bg-slate-950 border ${b.started ? "border-emerald-700" : "border-slate-700"} rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-amber-300 text-sm">${b.name} (${b.items.length}u)</h3>
+              <p class="text-[11px] text-slate-400">~${b.estMin} min/ciclo</p>
             </div>
-            <div class="space-y-1">${rows}</div>
+            <button onclick="startBatch('${b.id}')" ${b.started ? "disabled" : ""}
+              class="text-xs font-semibold px-3 py-1.5 rounded-lg ${b.started ? "bg-emerald-900 text-emerald-300" : "bg-rose-600 hover:bg-rose-500 text-white"}">
+              ${b.started ? "Desconectado" : "Iniciar Off"}
+            </button>
           </div>
-        `;
-      }).join("");
+          <div class="space-y-1">
+            ${b.items.map(u => `
+              <div class="flex items-center justify-between text-xs bg-slate-900 px-2.5 py-1.5 rounded border border-slate-800">
+                <span class="font-mono">${u.container}</span>
+                <span class="text-slate-400">${u.position}</span>
+                <span class="${u.tier >= 5 ? "badge-5 px-1.5 py-0.5 rounded text-[10px]" : "text-emerald-400 text-[10px]"}">B${u.bay}-R${u.row}-T${pad(u.tier)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
     }
 
     function startBatch(batchId) {
-      const batch = state.batches.find(b => b.id === batchId);
-      if (!batch || batch.started) return;
+      const b = state.batches.find(x => x.id === batchId);
+      if (!b || b.started) return;
+      b.started = true;
       const now = Date.now();
-      batch.started = true;
-
-      batch.items.forEach(u => {
+      b.items.forEach(u => {
         const inv = state.inventory.find(x => x.id === u.id);
         if (inv) inv.status = "OFF";
-        state.activeOff.push({
-          id: u.id,
-          container: u.container,
-          loc: `${u.block}-${u.bay}-${u.row}-${u.tier}`,
-          block: u.block,
-          bay: u.bay,
-          tier: u.tier,
-          vessel: u.vessel,
-          batch: batch.name,
-          setpoint: u.setpoint,
-          line: u.line,
-          offAt: now
-        });
+        state.activeOff.push({ ...u, batch: b.name, offAt: now });
       });
-
       saveState();
       renderAll();
     }
@@ -541,57 +467,53 @@
     function resolveUnit(id, result) {
       const idx = state.activeOff.findIndex(x => x.id === id);
       if (idx === -1) return;
-      const item = state.activeOff[idx];
+      const u = state.activeOff[idx];
       const now = Date.now();
-      const minutes = Math.round((now - item.offAt) / 60000);
-
       state.log.push({
-        container: item.container,
-        loc: item.loc,
-        vessel: item.vessel,
-        line: item.line,
-        batch: item.batch,
-        offAt: formatTime(item.offAt),
+        container: u.container,
+        position: u.position,
+        bay: u.bay,
+        row: u.row,
+        tier: u.tier,
+        line: u.line,
+        batch: u.batch,
+        offAt: formatTime(u.offAt),
         endAt: formatTime(now),
-        minutes,
+        minutes: Math.round((now - u.offAt) / 60000),
         result
       });
-
       state.activeOff.splice(idx, 1);
       const inv = state.inventory.find(x => x.id === id);
       if (inv) inv.status = result === "RECONECTADO" ? "PLUGGED" : "SHIPPED";
-
       saveState();
       renderAll();
     }
 
     function renderActiveTable() {
       const tbody = document.getElementById("activeTableBody");
-      const { maxOff } = getParams();
+      const maxOff = Math.max(15, parseInt(document.getElementById("inputMaxOff").value) || 45);
       document.getElementById("statActiveOff").textContent = state.activeOff.length;
-
       if (!state.activeOff.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="px-3 py-6 text-center text-slate-500">No hay unidades desconectadas en este momento.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="px-3 py-6 text-center text-slate-500">Sin unidades desconectadas.</td></tr>`;
         return;
       }
-
       const now = Date.now();
       tbody.innerHTML = state.activeOff.map(u => {
-        const elapsedMs = now - u.offAt;
-        const mins = elapsedMs / 60000;
+        const ms = now - u.offAt;
+        const mins = ms / 60000;
         const cls = mins >= maxOff ? "timer-crit" : (mins >= maxOff * 0.5 ? "timer-warn" : "timer-ok");
         return `
-          <tr class="hover:bg-slate-800/40">
-            <td class="px-3 py-2 font-mono font-semibold text-white">${u.container}</td>
-            <td class="px-3 py-2">${u.loc} ${u.tier >= 5 ? '<span class="badge-5 text-[10px] px-1 rounded ml-1">5°</span>' : ''}</td>
-            <td class="px-3 py-2 text-slate-300">${u.vessel}</td>
+          <tr>
+            <td class="px-3 py-2 font-mono font-semibold">${u.container}</td>
+            <td class="px-3 py-2 font-mono text-slate-300">${u.position}</td>
+            <td class="px-3 py-2">${u.bay}-${u.row}-${pad(u.tier)}</td>
+            <td class="px-3 py-2">${u.line}</td>
             <td class="px-3 py-2 text-amber-300">${u.batch}</td>
-            <td class="px-3 py-2 text-cyan-300">${u.setpoint}</td>
             <td class="px-3 py-2 font-mono text-slate-400">${formatTime(u.offAt)}</td>
-            <td class="px-3 py-2 font-mono font-bold ${cls}">${formatElapsed(elapsedMs)}</td>
-            <td class="px-3 py-2 flex gap-1.5">
-              <button onclick="resolveUnit('${u.id}', 'EMBARCADO')" class="bg-emerald-700 hover:bg-emerald-600 text-white px-2 py-1 rounded text-[11px]">Embarcado</button>
-              <button onclick="resolveUnit('${u.id}', 'RECONECTADO')" class="bg-sky-700 hover:bg-sky-600 text-white px-2 py-1 rounded text-[11px]">Reconectar</button>
+            <td class="px-3 py-2 font-mono font-bold ${cls}">${formatElapsed(ms)}</td>
+            <td class="px-3 py-2 flex gap-1">
+              <button onclick="resolveUnit('${u.id}', 'EMBARCADO')" class="bg-emerald-700 px-2 py-1 rounded text-[11px]">Embarcado</button>
+              <button onclick="resolveUnit('${u.id}', 'RECONECTADO')" class="bg-sky-700 px-2 py-1 rounded text-[11px]">Reconectar</button>
             </td>
           </tr>
         `;
@@ -602,75 +524,70 @@
       const rows = [
         ...state.log,
         ...state.activeOff.map(u => ({
-          container: u.container,
-          loc: u.loc,
-          vessel: u.vessel,
-          line: u.line,
-          batch: u.batch,
-          offAt: formatTime(u.offAt),
-          endAt: "EN CURSO",
-          minutes: Math.round((Date.now() - u.offAt) / 60000),
-          result: "DESCONECTADO"
+          container: u.container, position: u.position, bay: u.bay, row: u.row, tier: u.tier,
+          line: u.line, batch: u.batch, offAt: formatTime(u.offAt), endAt: "EN CURSO",
+          minutes: Math.round((Date.now() - u.offAt) / 60000), result: "DESCONECTADO"
         }))
       ];
-      if (!rows.length) {
-        alert("No hay datos en la bitácora todavía.");
-        return;
-      }
+      if (!rows.length) { alert("No hay bitácora para exportar."); return; }
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Bitacora_Reefer");
-      XLSX.writeFile(wb, `Bitacora_Reefer_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      XLSX.utils.book_append_sheet(wb, ws, "Bitacora_DPWorld");
+      XLSX.writeFile(wb, `Bitacora_DPWorld_${new Date().toISOString().slice(0, 10)}.xlsx`);
     }
 
     function renderAll() {
-      getParams();
       renderVesselSelect();
-      renderBlocks();
+      renderBays();
       renderBatches();
       renderActiveTable();
     }
 
-    // ---------- Eventos ----------
     document.getElementById("btnDemo").addEventListener("click", loadDemoData);
     document.getElementById("btnExport").addEventListener("click", exportLog);
     document.getElementById("btnReset").addEventListener("click", () => {
-      if (confirm("¿Seguro que deseas borrar todo el inventario, lotes y bitácora?")) {
+      if (confirm("¿Borrar todo?")) {
         localStorage.removeItem(STORAGE_KEY);
-        state = { inventory: [], selectedVessel: "", selectedBayKeys: [], batches: [], activeOff: [], log: [] };
+        state = { inventory: [], selectedVessel: "", selectedBays: [], batches: [], activeOff: [], log: [] };
         renderAll();
       }
     });
     document.getElementById("vesselSelect").addEventListener("change", (e) => {
       state.selectedVessel = e.target.value;
-      state.selectedBayKeys = [];
+      state.selectedBays = [];
       state.batches = [];
       saveState();
       renderAll();
     });
-    document.getElementById("btnSelectBays").addEventListener("click", selectBaysFromText);
+    document.getElementById("chkOnlyReefer").addEventListener("change", () => {
+      state.selectedBays = [];
+      state.batches = [];
+      renderAll();
+    });
+    document.getElementById("btnSelectBays").addEventListener("click", () => {
+      const toks = document.getElementById("bayTextInput").value.split(/[,\s;]+/).filter(Boolean);
+      const avail = new Set(filteredItems().map(x => x.bay));
+      toks.forEach(t => {
+        const b = pad(parseInt(t, 10));
+        if (avail.has(b) && !state.selectedBays.includes(b)) state.selectedBays.push(b);
+      });
+      saveState();
+      renderBays();
+    });
     document.getElementById("btnClearBays").addEventListener("click", () => {
-      state.selectedBayKeys = [];
+      state.selectedBays = [];
       state.batches = [];
       saveState();
-      renderBlocks();
+      renderBays();
       renderBatches();
     });
     document.getElementById("btnGenerateBatches").addEventListener("click", generateBatches);
-    ["inputItvs", "inputCycleMin", "inputMaxOff"].forEach(id => {
-      document.getElementById(id).addEventListener("input", () => {
-        getParams();
-        renderActiveTable();
-      });
-    });
 
-    // Reloj en vivo cada segundo
     setInterval(() => {
       document.getElementById("liveClock").textContent = `Hora local: ${formatTime(Date.now())}`;
       renderActiveTable();
     }, 1000);
 
-    // Inicio
     loadState();
     renderAll();
   </script>
