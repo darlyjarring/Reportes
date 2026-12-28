@@ -1,9 +1,27 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-27T23:55:56.793019+00:00",
-  "actualizado_ec": "2026-12-27 18:55:56",
+  "actualizado_utc": "2026-12-28T05:57:22.145594+00:00",
+  "actualizado_ec": "2026-12-28 00:57:22",
   "total": 55,
   "naves": [
+    {
+      "gkey": "2017500876",
+      "referencia": "CMA2026148",
+      "nave": "CMA CGM JACQUES JOSEPH",
+      "viaje": "WCC080S19",
+      "viaje_salida": "WCC080S19",
+      "reefer": "",
+      "dry": "",
+      "linea": "CMA",
+      "etb": "2027-01-11 17:00:00",
+      "etd": "2027-01-12 08:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "COCTG",
+      "destino": "COCTG",
+      "servicio": "SWX_SB"
+    },
     {
       "gkey": "2015194718",
       "referencia": "MAE2026152",
@@ -275,24 +293,6 @@
       "servicio": "MSW"
     },
     {
-      "gkey": "1990537058",
-      "referencia": "CMA2026142",
-      "nave": "CMA CGM CARL ANTOINE",
-      "viaje": "WCC040S19",
-      "viaje_salida": "WCC040S19",
-      "reefer": "2026-12-28 07:00:00",
-      "dry": "2026-12-28 07:00:00",
-      "linea": "CMA",
-      "etb": "2026-12-28 18:00:00",
-      "etd": "2026-12-29 11:00:00",
-      "ata": "",
-      "atd": "",
-      "status": "TO ARRIVE",
-      "origen": "COBUN",
-      "destino": "COBUN",
-      "servicio": "SWX_SB"
-    },
-    {
       "gkey": "1983444789",
       "referencia": "MAE2026146",
       "nave": "LEDA MAERSK",
@@ -311,6 +311,24 @@
       "servicio": "ECUMED"
     },
     {
+      "gkey": "1990537058",
+      "referencia": "CMA2026142",
+      "nave": "CMA CGM CARL ANTOINE",
+      "viaje": "WCC040S19",
+      "viaje_salida": "WCC040S19",
+      "reefer": "2026-12-28 07:00:00",
+      "dry": "2026-12-28 07:00:00",
+      "linea": "CMA",
+      "etb": "2026-12-28 16:00:00",
+      "etd": "2026-12-29 11:00:00",
+      "ata": "",
+      "atd": "",
+      "status": "TO ARRIVE",
+      "origen": "COBUN",
+      "destino": "COBUN",
+      "servicio": "SWX_SB"
+    },
+    {
       "gkey": "1983444930",
       "referencia": "MAE2026148",
       "nave": "SEALAND LOS ANGELES",
@@ -320,7 +338,7 @@
       "dry": "2026-12-27 00:00:00",
       "linea": "MAE",
       "etb": "2026-12-27 09:30:00",
-      "etd": "2026-12-28 14:00:00",
+      "etd": "2026-12-28 13:00:00",
       "ata": "2026-12-27 09:35:00",
       "atd": "",
       "status": "IN OPERATION",
@@ -975,24 +993,6 @@
       "origen": "ECPBO",
       "destino": "ECPBO",
       "servicio": "ECUMED"
-    },
-    {
-      "gkey": "1970714790",
-      "referencia": "CMA2026131",
-      "nave": "CMA CGM KIMBERLEY",
-      "viaje": "0MH36W1MA",
-      "viaje_salida": "0MH36W1MA",
-      "reefer": "2026-11-28 01:00:00",
-      "dry": "2026-11-28 01:00:00",
-      "linea": "CMA",
-      "etb": "2026-11-27 19:00:00",
-      "etd": "2026-11-29 06:00:00",
-      "ata": "2026-11-27 18:11:00",
-      "atd": "2026-11-29 05:54:00",
-      "status": "DEPARTED",
-      "origen": "PECLL",
-      "destino": "PECLL",
-      "servicio": "ACSA"
     }
   ]
 }
