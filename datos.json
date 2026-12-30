@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-29T22:12:22.916030+00:00",
-  "actualizado_ec": "2026-12-29 17:12:22",
+  "actualizado_utc": "2026-12-30T02:49:03.644988+00:00",
+  "actualizado_ec": "2026-12-29 21:49:03",
   "total": 56,
   "naves": [
     {
@@ -321,9 +321,9 @@
       "linea": "HLC",
       "etb": "2026-12-29 19:00:00",
       "etd": "2026-12-30 08:00:00",
-      "ata": "",
+      "ata": "2026-12-29 19:55:00",
       "atd": "",
-      "status": "TO ARRIVE",
+      "status": "IN OPERATION",
       "origen": "PEPAI",
       "destino": "PEPAI",
       "servicio": "MSW"
@@ -340,7 +340,7 @@
       "etb": "2026-12-28 19:45:00",
       "etd": "2026-12-29 17:00:00",
       "ata": "2026-12-28 19:45:00",
-      "atd": "",
+      "atd": "2026-12-29 18:48:00",
       "status": "IN OPERATION",
       "origen": "COBUN",
       "destino": "COBUN",
