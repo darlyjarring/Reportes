@@ -1,7 +1,7 @@
 {
   "fuente": "https://dponline.dpworldposorja.ec/ItinerarioNaves/data",
-  "actualizado_utc": "2026-12-31T19:02:15.079582+00:00",
-  "actualizado_ec": "2026-12-31 14:02:15",
+  "actualizado_utc": "2027-01-01T00:29:09.947226+00:00",
+  "actualizado_ec": "2026-12-31 19:29:09",
   "total": 54,
   "naves": [
     {
@@ -286,7 +286,7 @@
       "etb": "2026-12-31 06:00:00",
       "etd": "2026-12-31 17:00:00",
       "ata": "2026-12-31 06:45:00",
-      "atd": "",
+      "atd": "2026-12-31 18:18:00",
       "status": "IN OPERATION",
       "origen": "PEPAI",
       "destino": "PEPAI",
